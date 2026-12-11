@@ -1,8 +1,6 @@
 const { Point } = require("lumine");
 const { createProject, removeProject, position } = require("./helpers/project");
-const serverPath =
-  process.env.PHPANTOM_PATH || require("./helpers/server-resolver").findOnPath("phpantom_lsp");
-const liveSuite = serverPath ? describe : () => {};
+const { findOnPath } = require("./helpers/server-resolver");
 const until = async (check, label) => {
   const deadline = Date.now() + 30000;
   while (Date.now() < deadline) {
@@ -13,16 +11,18 @@ const until = async (check, label) => {
   throw new Error(`${label} timed out`);
 };
 
-liveSuite("ide-phpantom actual editor routing", () => {
-  let fixture, editors, paths, service, timeout, published, subscription;
-  beforeAll(() => {
+describe("ide-phpantom actual editor routing", () => {
+  let serverPath, fixture, editors, paths, service, timeout, published, subscription;
+  beforeAll(async () => {
     timeout = jasmine.DEFAULT_TIMEOUT_INTERVAL;
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 60000;
+    serverPath = process.env.PHPANTOM_PATH || (await findOnPath("phpantom_lsp"));
   });
   afterAll(() => {
     jasmine.DEFAULT_TIMEOUT_INTERVAL = timeout;
   });
   beforeEach(async () => {
+    if (!serverPath) pending("PHPantom is not available.");
     jasmine.useRealClock();
     fixture = createProject();
     editors = {};
@@ -40,6 +40,7 @@ liveSuite("ide-phpantom actual editor routing", () => {
     }
   });
   afterEach(async () => {
+    if (!fixture) return;
     subscription.dispose();
     for (const editor of Object.values(editors)) editor?.destroy();
     for (const editor of lumine.workspace.getTextEditors())

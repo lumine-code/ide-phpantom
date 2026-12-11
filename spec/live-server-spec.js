@@ -4,22 +4,22 @@ const { createGithubFetch } = require("./helpers/github-fetch");
 const { LiveLspClient } = require("./helpers/live-lsp-client");
 const { createProject, removeProject } = require("./helpers/project");
 const exercise = require("./helpers/exercise-server");
-const serverPath =
-  process.env.PHPANTOM_PATH || require("./helpers/server-resolver").findOnPath("phpantom_lsp");
-if (process.env.REQUIRE_PHPANTOM && !serverPath)
-  throw new Error("CI requires a native PHPantom executable.");
-const liveSuite = serverPath ? describe : () => {};
+const { findOnPath } = require("./helpers/server-resolver");
 
-liveSuite("ide-phpantom real PHPantom protocol", () => {
-  let fixture, client, adapter, edge, timeout;
-  beforeAll(() => {
+describe("ide-phpantom real PHPantom protocol", () => {
+  let serverPath, fixture, client, adapter, edge, timeout;
+  beforeAll(async () => {
     timeout = jasmine.DEFAULT_TIMEOUT_INTERVAL;
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 60000;
+    serverPath = process.env.PHPANTOM_PATH || (await findOnPath("phpantom_lsp"));
+    if (process.env.REQUIRE_PHPANTOM && !serverPath)
+      throw new Error("CI requires a native PHPantom executable.");
   });
   afterAll(() => {
     jasmine.DEFAULT_TIMEOUT_INTERVAL = timeout;
   });
   beforeEach(async () => {
+    if (!serverPath) pending("PHPantom is not available.");
     jasmine.useRealClock();
     fixture = createProject();
     const main = (await lumine.packages.activatePackage("ide-phpantom")).mainModule;
@@ -33,6 +33,7 @@ liveSuite("ide-phpantom real PHPantom protocol", () => {
     });
   });
   afterEach(async () => {
+    if (!fixture) return;
     await client.stop();
     edge.dispose();
     lumine.config.unset("ide-phpantom.serverPath");

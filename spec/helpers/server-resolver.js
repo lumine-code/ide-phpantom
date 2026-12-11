@@ -30,5 +30,5 @@ exports.serverContext = ({ managedServer = null, getManagedServer, ...overrides 
 };
 exports.serverApi = (api = {}) => ({ resolver: createServerResolver(), ...api });
 exports.installContext = (context) => ({ ...context, api: exports.serverApi(context.api) });
-exports.findOnPath = (name, env = process.env, platform = process.platform) =>
-  createServerResolver().findExecutables(name, { env, platform })[0] || null;
+exports.findOnPath = async (name, env = process.env, platform = process.platform) =>
+  (await createServerResolver().findExecutables(name, { env, platform }))[0] || null;

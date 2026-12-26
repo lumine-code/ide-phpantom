@@ -95,11 +95,7 @@ describe("ide-phpantom executable discovery and managed installs", () => {
       installContext({ storagePath: fixture.rootPath, version: "0.10.0", api }),
       target,
     );
-    assert.ok(
-      api.githubReleaseByTag.mock.calls.some((call) =>
-        isDeepStrictEqual(call.arguments, ["PHPantom-dev/phpantom_lsp", "0.10.0"]),
-      ),
-    );
+    globalThis.assertCalledWith(api.githubReleaseByTag, "PHPantom-dev/phpantom_lsp", "0.10.0");
     assert.deepEqual(api.downloadFile.mock.calls.at(-1).arguments[2], { type: "gzip-tar", digest });
     assert.ok(
       api.makeFileExecutable.mock.calls.some((call) =>

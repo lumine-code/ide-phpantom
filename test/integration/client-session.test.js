@@ -3,15 +3,7 @@ const assert = require("node:assert/strict");
 const { Point } = require("lumine");
 const { createProject, removeProject, position } = require("../../spec/helpers/project");
 const { findOnPath } = require("../../spec/helpers/server-resolver");
-const until = async (check, label) => {
-  const deadline = Date.now() + 30000;
-  while (Date.now() < deadline) {
-    const result = await check();
-    if (result) return result;
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  throw new Error(`${label} timed out`);
-};
+const until = (check, label) => globalThis.conditionPromise(check, label, 30000, 25);
 
 describe("ide-phpantom actual editor routing", () => {
   let serverPath, fixture, editors, paths, service, published, subscription;

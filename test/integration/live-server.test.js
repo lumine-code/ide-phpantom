@@ -126,7 +126,14 @@ describe("ide-phpantom real PHPantom protocol", () => {
   );
   it(
     "installs the official verified native archive through the hub and launches the managed copy",
-    { timeout: 60000 },
+    {
+      timeout: 60000,
+      skip:
+        !process.env.CI &&
+        !process.env.REQUIRE_PHPANTOM &&
+        process.env.LUMINE_TEST_MANAGED_INSTALL !== "1" &&
+        "Set LUMINE_TEST_MANAGED_INSTALL=1 to download and install the PHPantom archive.",
+    },
     async (t) => {
       if (!serverPath) return t.skip("PHPantom is not available.");
       const packagePath = (await lumine.packages.loadPackage("ide")).path;

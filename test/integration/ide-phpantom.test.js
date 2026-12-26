@@ -75,10 +75,7 @@ describe("ide-phpantom executable discovery and managed installs", () => {
       digest = `sha256:${"a".repeat(64)}`;
     const api = {
       githubReleaseByTag: mock.fn(
-        (
-          (value) => async () =>
-            value
-        )({
+        globalThis.mockResult.async({
           version: "0.10.0",
           assets: [
             { name: server.assetFor(target), url: "https://example.com/server.tar.gz", digest },

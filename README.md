@@ -53,6 +53,10 @@ Project configuration can also select indexing, diagnostics and external formatt
 - `ide`: consumed to register PHPantom and preserve safe project rename targets.
 - `background-tips.provider`: provided to explain Composer-aware PHP intelligence.
 
+## Testing
+
+The managed installation test downloads and installs the PHPantom archive in a temporary directory. Set `LUMINE_TEST_MANAGED_INSTALL=1` when running `npm test` locally to include it. The integration workflow enables this test with `REQUIRE_PHPANTOM`.
+
 ## Contributing
 
 Got ideas to make this package better, found a bug, or want to help add new features? Just drop your thoughts on GitHub. Any feedback is welcome!
